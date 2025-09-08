@@ -1,0 +1,20 @@
+{
+  "name": "greentoken",
+  "version": "1.0.0",
+  "description": "GreenToken: Community Recycling Rewards (Hack 4 Humanity)",
+  "license": "MIT",
+  "scripts": {
+    "build": "hardhat compile",
+    "deploy:mumbai": "hardhat run --network mumbai scripts/deploy.js",
+    "deploy:amoy": "hardhat run --network amoy scripts/deploy.js",
+    "export:mumbai": "hardhat run --network mumbai scripts/exportData.js",
+    "export:amoy": "hardhat run --network amoy scripts/exportData.js",
+    "serve": "npx http-server ./frontend -p 8080 -c-1"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "@openzeppelin/contracts": "^5.0.2",
+    "dotenv": "^16.4.5",
+    "hardhat": "^2.22.7"
+  }
+}
