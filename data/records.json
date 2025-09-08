@@ -1,0 +1,29 @@
+[
+  {
+    "txHash": "0x4cf18d22b6e373a1c68e6a21aca3063e8bb464cd8b1d5a63a3c781fa13116cf1",
+    "blockNumber": 10,
+    "user": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "material": "Plastic",
+    "amountGrams": 750,
+    "timestamp": 1757361723,
+    "dateISO": "2025-09-08T20:02:03.000Z"
+  },
+  {
+    "txHash": "0x1a452e2bb6da76dbe16436bc170c524d2efe5d08400be4eed24a6ddb87318409",
+    "blockNumber": 11,
+    "user": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "material": "Paper",
+    "amountGrams": 1200,
+    "timestamp": 1757361724,
+    "dateISO": "2025-09-08T20:02:04.000Z"
+  },
+  {
+    "txHash": "0xda24c4ce4c39e3ce8238319ae6db0856e76e2f1f26c88c3c014fa56f62be219b",
+    "blockNumber": 12,
+    "user": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "material": "Glass",
+    "amountGrams": 300,
+    "timestamp": 1757361725,
+    "dateISO": "2025-09-08T20:02:05.000Z"
+  }
+]

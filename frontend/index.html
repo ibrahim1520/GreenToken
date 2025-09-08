@@ -1,128 +1,227 @@
-<!DOCTYPE html><html lang="en"><head>
-<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>GreenToken: Community Recycling Rewards</title>
-<style>
-  body{font-family:system-ui,Segoe UI,Roboto,Ubuntu,Arial;margin:24px;background:#0b1220;color:#e6edf3}
-  .card{background:#111827;border:1px solid #223;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-  input,select,button{padding:10px 12px;border-radius:10px;border:1px solid #334;background:#0f172a;color:#e6edf3}
-  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-  .muted{color:#9aa4b2}
-  table{width:100%;border-collapse:collapse;margin-top:10px}
-  th,td{padding:10px;border-bottom:1px solid #223;text-align:left}
-  .ok{color:#10b981}.warn{color:#f59e0b}.err{color:#ef4444}
-</style>
-</head><body>
-<h1>♻️ GreenToken</h1>
-<div class="muted">Earn 1 GTN token per gram recycled. (Use Polygon Amoy testnet.)</div>
 
-<div class="card">
-  <div class="row">
-    <button id="btnConnect">🔌 Connect MetaMask</button>
-    <button id="btnAmoy">Switch to Amoy (80002)</button>
-    <button id="btnMumbai">Switch to Mumbai (80001)</button>
-    <span id="account" class="muted"></span>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>GreenToken – Community Recycling Rewards</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;max-width:920px;margin:2rem auto;padding:0 1rem;}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+    .card{border:1px solid #ddd;border-radius:12px;padding:1rem;margin:0.75rem 0}
+    .row{display:flex;gap:0.75rem;flex-wrap:wrap;align-items:end}
+    label{display:block;font-weight:600;margin:.25rem 0}
+    input,select,button{padding:.6rem .75rem;border:1px solid #ccc;border-radius:10px}
+    button{cursor:pointer}
+    table{width:100%;border-collapse:collapse;margin-top:.75rem}
+    th,td{border-bottom:1px solid #eee;padding:.45rem;text-align:left}
+    .muted{color:#666}
+    .ok{color:#0a7d27;font-weight:600}
+    .bad{color:#b00020;font-weight:600}
+    .mono{font-family:ui-monospace, Menlo, Monaco, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", "Courier New", monospace}
+    .pill{border:1px solid #ddd; padding:.25rem .5rem; border-radius:999px}
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>♻️ GreenToken</h1>
+    <div>
+      <button id="btnConnect">Connect MetaMask</button>
+      <span id="conn" class="muted">Not connected.</span>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="muted">Contract: <span id="caddr" class="mono">…</span> • Network required: <span id="cnet" class="pill mono">…</span></div>
   </div>
-  <div class="muted" id="netInfo"></div>
-</div>
 
-<div class="card">
-  <h3>Submit Recycling</h3>
-  <div class="row">
-    <select id="material">
-      <option>Plastic</option><option>Glass</option><option>Paper</option>
-      <option>Metal</option><option>Electronics</option><option>Other</option>
-    </select>
-    <input id="amountKg" type="number" step="0.001" min="0.001" placeholder="Amount (kg, e.g., 1.25)"/>
-    <button id="btnSubmit">Submit & Earn</button>
+  <div class="card">
+    <h2>Submit Recycling Action</h2>
+    <div class="row">
+      <div>
+        <label>Material</label>
+        <select id="material">
+          <option>Plastic</option>
+          <option>Paper</option>
+          <option>Glass</option>
+          <option>Metal</option>
+          <option>Organic</option>
+        </select>
+      </div>
+      <div>
+        <label>Amount</label>
+        <input id="amount" type="number" min="1" value="1" />
+      </div>
+      <div>
+        <label>Unit</label>
+        <select id="unit">
+          <option value="g">g</option>
+          <option value="kg">kg</option>
+        </select>
+      </div>
+      <div>
+        <button id="btnAdd">Add Record + Mint GTN</button>
+      </div>
+    </div>
+    <div class="muted">1 GTN = 1 gram. The dapp will ask MetaMask to switch to the correct network automatically.</div>
+    <div id="status" class="muted" style="margin-top:.5rem;"></div>
   </div>
-  <div id="txStatus" class="muted" style="margin-top:8px;"></div>
-</div>
 
-<div class="card">
-  <div class="row">
-    <button id="btnMyBalance">Show My GTN Balance</button>
-    <button id="btnMyRecords">Show My Records</button>
+  <div class="card">
+    <h2>Query</h2>
+    <div class="row">
+      <button id="btnBal">Show My GTN Balance</button>
+      <button id="btnRows">Show My Records</button>
+    </div>
+    <div id="bal" class="ok" style="margin-top:.5rem;"></div>
+    <div id="rows" style="margin-top:.5rem;"></div>
   </div>
-  <div id="out" style="margin-top:10px;"></div>
-</div>
 
-<div class="card muted">
-  Contract address: <code id="contractAddr">(deploy then refresh)</code><br/>ABI: <code>/abi/GreenToken.json</code>
-</div>
+  <script>
+    const el = (id)=>document.getElementById(id);
+    const fmt = (n)=>new Intl.NumberFormat().format(n);
 
-<script src="https://cdn.jsdelivr.net/npm/ethers@6.12.1/dist/ethers.umd.min.js"></script>
-<script>
-(async () => {
-  'use strict';
-  const $ = (id) => document.getElementById(id);
-  const providerExists = () => typeof window.ethereum !== 'undefined';
-  let provider, signer, me, ABI=null, CONTRACT_ADDRESS=null, contract;
+    let provider, signer, account, contract, requiredChainId;
 
-  try {
-    const addr = await fetch('./contractAddress.json').then(r=>r.json());
-    CONTRACT_ADDRESS = addr.address; $('contractAddr').textContent = CONTRACT_ADDRESS;
-    ABI = await fetch('./abi/GreenToken.json').then(r=>r.json());
-  } catch (e) { $('contractAddr').textContent='(deploy contract first)'; }
+    async function loadMeta() {
+      const [abi, meta] = await Promise.all([
+        fetch('./abi/GreenToken.json').then(r=>r.json()),
+        fetch('./contractAddress.json').then(r=>r.json()),
+      ]);
+      requiredChainId = Number(meta.chainId);
+      el('caddr').textContent = meta.address;
+      el('cnet').textContent = requiredChainId === 80002 ? 'Polygon Amoy (80002)' :
+                               requiredChainId === 31337 ? 'Localhost (31337)' : ('chainId '+requiredChainId);
+      return { abi, meta };
+    }
 
-  async function initEthers() {
-    if (!providerExists()) throw new Error('Install MetaMask');
-    provider = new ethers.BrowserProvider(window.ethereum);
-    const accounts = await provider.send('eth_requestAccounts', []);
-    me = ethers.getAddress(accounts[0]);
-    signer = await provider.getSigner();
-    $('account').textContent = `Account: ${me}`;
-    const net = await provider.getNetwork();
-    $('netInfo').innerHTML = `Chain <code>${Number(net.chainId)}</code>`;
-    if (CONTRACT_ADDRESS && ABI) contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
-  }
+    async function ensureProviderChain() {
+      if (!window.ethereum) throw new Error('MetaMask not found. Install it.');
+      provider = new ethers.BrowserProvider(window.ethereum);
+      const hex = (n)=>'0x'+n.toString(16);
 
-  async function switchNetwork(chainHex, params) {
-    try { await window.ethereum.request({ method:'wallet_switchEthereumChain', params:[{ chainId: chainHex }] }); }
-    catch (e) { if (e.code === 4902 && params) await window.ethereum.request({ method:'wallet_addEthereumChain', params:[params] }); else throw e; }
-    await initEthers();
-  }
+      const current = Number(await window.ethereum.request({ method:'eth_chainId' }).then(x=>parseInt(x,16)));
+      if (current !== requiredChainId) {
+        try {
+          await window.ethereum.request({ method:'wallet_switchEthereumChain', params:[{ chainId: hex(requiredChainId) }] });
+        } catch (e) {
+          // add network if missing
+          if (e.code === 4902 || (e.data && /Unrecognized chain ID/i.test(String(e.data)))) {
+            if (requiredChainId === 80002) {
+              await window.ethereum.request({
+                method:'wallet_addEthereumChain',
+                params:[{
+                  chainId: '0x13882',
+                  chainName: 'Polygon Amoy',
+                  nativeCurrency: { name:'POL', symbol:'POL', decimals:18 },
+                  rpcUrls: ['https://rpc-amoy.polygon.technology'],
+                  blockExplorerUrls: ['https://www.oklink.com/amoy']
+                }]
+              });
+            } else if (requiredChainId === 31337) {
+              await window.ethereum.request({
+                method:'wallet_addEthereumChain',
+                params:[{
+                  chainId: '0x7A69',
+                  chainName: 'Localhost 8545',
+                  nativeCurrency: { name:'ETH', symbol:'ETH', decimals:18 },
+                  rpcUrls: ['http://127.0.0.1:8545'],
+                  blockExplorerUrls: []
+                }]
+              });
+            } else {
+              throw new Error('Unknown required chainId '+requiredChainId);
+            }
+          } else {
+            throw e;
+          }
+        }
+      }
+    }
 
-  $('btnConnect').onclick = initEthers;
-  $('btnAmoy').onclick = () => switchNetwork('0x13882', { chainId:'0x13882', chainName:'Polygon Amoy',
-    nativeCurrency:{ name:'POL', symbol:'POL', decimals:18 }, rpcUrls:['https://rpc-amoy.polygon.technology'],
-    blockExplorerUrls:['https://amoy.polygonscan.com'] });
-  $('btnMumbai').onclick = () => switchNetwork('0x13881', { chainId:'0x13881', chainName:'Polygon Mumbai',
-    nativeCurrency:{ name:'MATIC', symbol:'MATIC', decimals:18 }, rpcUrls:['https://polygon-mumbai-bor-rpc.publicnode.com'],
-    blockExplorerUrls:['https://mumbai.polygonscan.com'] });
+    async function connectWallet() {
+      try {
+        const { abi, meta } = await loadMeta();
+        await ensureProviderChain();
 
-  $('btnSubmit').onclick = async () => {
-    try {
-      if (!contract) return alert('Contract not set. Deploy first then refresh.');
-      const material = $('material').value; const kg = parseFloat($('amountKg').value);
-      if (!kg || kg<=0) return alert('Enter positive kg');
-      const grams = Math.round(kg*1000);
-      $('txStatus').textContent='Sending...';
-      const tx = await contract.addRecord(material, grams);
-      $('txStatus').innerHTML = `⏳ Pending <small><code>${tx.hash}</code></small>`;
-      const r = await tx.wait();
-      $('txStatus').innerHTML = `✅ Confirmed in block ${r.blockNumber}. Earned ${grams} GTN.`;
-    } catch(e) { $('txStatus').innerHTML = `<span class="err">${e.message||e}</span>`; }
-  };
+        await window.ethereum.request({ method:'eth_requestAccounts' });
+        provider = new ethers.BrowserProvider(window.ethereum);
+        signer = await provider.getSigner();
+        account = await signer.getAddress();
 
-  $('btnMyBalance').onclick = async () => {
-    try { if (!contract) return alert('Contract not set.'); if (!me) await initEthers();
-      const bal = await contract.getUserTokens(me);
-      $('out').innerHTML = `<div class="ok">Your balance: <b>${bal.toString()} GTN</b></div>`;
-    } catch(e){ $('out').innerHTML = `<span class="err">${e.message||e}</span>`; }
-  };
+        contract = new ethers.Contract(meta.address, abi, signer);
+        el('conn').textContent = 'Connected: '+account.slice(0,6)+'…'+account.slice(-4);
+        el('conn').className = 'ok';
 
-  $('btnMyRecords').onclick = async () => {
-    try { if (!contract) return alert('Contract not set.'); if (!me) await initEthers();
-      const recs = await contract.getUserRecords(me);
-      if (!recs.length) return $('out').innerHTML = '<span class="warn">No records yet.</span>';
-      let html = '<table><thead><tr><th>#</th><th>Material</th><th>Grams</th><th>KG</th><th>Time (UTC)</th></tr></thead><tbody>';
-      recs.forEach((r,i)=>{ const g=Number(r.amountGrams); const kg=(g/1000).toFixed(3); const ts=new Date(Number(r.timestamp)*1000).toISOString().replace('T',' ').replace('Z',' UTC');
-        html += `<tr><td>${i+1}</td><td>${r.material}</td><td>${g}</td><td>${kg}</td><td>${ts}</td></tr>`; });
-      html += '</tbody></table>'; $('out').innerHTML = html;
-    } catch(e){ $('out').innerHTML = `<span class="err">${e.message||e}</span>`; }
-  };
+        window.ethereum.on('accountsChanged', ()=>location.reload());
+        window.ethereum.on('chainChanged', ()=>location.reload());
+      } catch (e) {
+        console.error(e);
+        el('conn').textContent = 'Not connected.';
+        el('conn').className = 'bad';
+        el('status').textContent = (e && e.message) ? e.message : String(e);
+        el('status').className = 'bad';
+      }
+    }
 
-  if (providerExists()) { try { await initEthers(); } catch(_) {} window.ethereum?.on?.('chainChanged', ()=>location.reload()); window.ethereum?.on?.('accountsChanged', ()=>location.reload()); }
-})();
-</script>
-</body></html>
+    async function addRecord() {
+      if (!contract) return alert('Connect wallet first.');
+      const mat = el('material').value;
+      let amt = Number(el('amount').value||0);
+      const unit = el('unit').value;
+      if (unit === 'kg') amt = Math.round(amt*1000);
+      if (amt <= 0) return alert('Amount must be > 0');
+
+      el('status').textContent = 'Sending tx…';
+      el('status').className = 'muted';
+      try {
+        const tx = await contract.addRecord(mat, amt);
+        await tx.wait();
+        el('status').textContent = '✅ Recorded '+mat+' '+fmt(amt)+' g. Tx: '+tx.hash.slice(0,10)+'…';
+        el('status').className = 'ok';
+      } catch (e) {
+        console.error(e);
+        el('status').textContent = (e && e.message) ? e.message : String(e);
+        el('status').className = 'bad';
+      }
+    }
+
+    async function showBalance() {
+      if (!contract) return alert('Connect wallet first.');
+      try {
+        const bal = await contract.getUserTokens(account);
+        el('bal').textContent = 'Your GreenToken balance: '+fmt(Number(bal));
+      } catch (e) {
+        console.error(e);
+        el('bal').textContent = (e && e.message) ? e.message : String(e);
+        el('bal').className = 'bad';
+      }
+    }
+
+    async function showRecords() {
+      if (!contract) return alert('Connect wallet first.');
+      try {
+        const recs = await contract.getUserRecords(account);
+        if (!recs.length) { el('rows').innerHTML = '<div class="muted">No records yet.</div>'; return; }
+        let html = '<table><thead><tr><th>#</th><th>Material</th><th>Amount (g)</th><th>Time</th></tr></thead><tbody>';
+        recs.forEach((r,i)=>{
+          const t = new Date(Number(r.timestamp)*1000).toLocaleString();
+          html += `<tr><td>${i+1}</td><td>${r.material}</td><td>${fmt(Number(r.amountGrams))}</td><td>${t}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        el('rows').innerHTML = html;
+      } catch (e) {
+        console.error(e);
+        el('rows').textContent = (e && e.message) ? e.message : String(e);
+        el('rows').className = 'bad';
+      }
+    }
+
+    document.getElementById('btnConnect').addEventListener('click', connectWallet);
+    document.getElementById('btnAdd').addEventListener('click', addRecord);
+    document.getElementById('btnBal').addEventListener('click', showBalance);
+    document.getElementById('btnRows').addEventListener('click', showRecords);
+  </script>
+</body>
+</html>

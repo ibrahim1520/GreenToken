@@ -5,16 +5,18 @@
   "license": "MIT",
   "scripts": {
     "build": "hardhat compile",
-    "deploy:mumbai": "hardhat run --network mumbai scripts/deploy.js",
     "deploy:amoy": "hardhat run --network amoy scripts/deploy.js",
-    "export:mumbai": "hardhat run --network mumbai scripts/exportData.js",
+    "deploy:mumbai": "hardhat run --network mumbai scripts/deploy.js",
+    "deploy:local": "hardhat run --network localhost scripts/deploy.js",
     "export:amoy": "hardhat run --network amoy scripts/exportData.js",
-    "serve": "npx http-server ./frontend -p 8080 -c-1"
+    "export:mumbai": "hardhat run --network mumbai scripts/exportData.js",
+    "serve": "http-server ./frontend -p 8080 -c-1"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^4.0.0",
     "@openzeppelin/contracts": "^5.0.2",
     "dotenv": "^16.4.5",
-    "hardhat": "^2.22.7"
+    "hardhat": "^2.22.7",
+    "http-server": "^14.1.1"
   }
 }

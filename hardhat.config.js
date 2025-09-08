@@ -1,19 +1,23 @@
-require("@nomicfoundation/hardhat-toolbox");
 require("dotenv").config();
+require("@nomicfoundation/hardhat-toolbox");
 
-const {
-  PRIVATE_KEY,
-  RPC_URL_MUMBAI,
-  RPC_URL_AMOY,
-  POLYGONSCAN_API_KEY
-} = process.env;
+const PRIVATE_KEY = process.env.PRIVATE_KEY || "";
+const accounts = PRIVATE_KEY.match(/^0x[0-9a-fA-F]{64}$/) ? [PRIVATE_KEY] : [];
 
 module.exports = {
-  solidity: "0.8.20",
-  networks: {
-    hardhat: {},
-    mumbai: { url: RPC_URL_MUMBAI || "", accounts: PRIVATE_KEY ? [PRIVATE_KEY] : [] },
-    amoy: { url: RPC_URL_AMOY || "https://rpc-amoy.polygon.technology", accounts: PRIVATE_KEY ? [PRIVATE_KEY] : [] }
+  solidity: {
+    version: "0.8.20",
+    settings: { optimizer: { enabled: true, runs: 200 } },
   },
-  etherscan: { apiKey: POLYGONSCAN_API_KEY || "" }
+  networks: {
+    localhost: { url: "http://127.0.0.1:8545", chainId: 31337 },
+    amoy: {
+      url: process.env.RPC_URL_AMOY || "https://rpc-amoy.polygon.technology",
+      accounts,
+      chainId: 80002,
+    },
+  },
+  etherscan: {
+    apiKey: process.env.POLYGONSCAN_API_KEY || "",
+  },
 };
