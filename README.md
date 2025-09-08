@@ -3,7 +3,6 @@ _A blockchain-powered community recycling rewards system for Hack 4 Humanity_
 
 > **Tagline:** Turn every gram of recycling into a verified, on-chain token.
 
-![Logo Placeholder](./frontend/assets/logo.png)
 
 ---
 
